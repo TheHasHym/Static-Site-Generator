@@ -3,25 +3,27 @@ import os
 from html_utils import markdown_to_html_node
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
-    if os.path.isdir(from_path):
-        for filename in os.listdir(from_path):
-            child_from = os.path.join(from_path, filename)
-            child_dest = os.path.join(dest_path, filename)
-            if os.path.isdir(child_from):
-                generate_page(child_from, template_path, child_dest)
-            elif filename.endswith(".md"):
-                generate_page(child_from, template_path, child_dest[:-3] + ".html")
-        return
+def generate_pages_recursive(
+    dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str
+) -> None:
+    for filename in os.listdir(dir_path_content):
+        from_path = os.path.join(dir_path_content, filename)
+        dest_path = os.path.join(dest_dir_path, filename)
+        if os.path.isdir(from_path):
+            generate_pages_recursive(from_path, template_path, dest_path, basepath)
+        elif filename.endswith(".md"):
+            generate_page(from_path, template_path, dest_path[:-3] + ".html", basepath)
 
+
+def generate_page(
+    from_path: str, template_path: str, dest_path: str, basepath: str
+) -> None:
     print(f" * {from_path} {template_path} -> {dest_path}")
-    from_file = open(from_path, "r")
-    markdown_content = from_file.read()
-    from_file.close()
+    with open(from_path, "r") as from_file:
+        markdown_content = from_file.read()
 
-    template_file = open(template_path, "r")
-    template = template_file.read()
-    template_file.close()
+    with open(template_path, "r") as template_file:
+        template = template_file.read()
 
     node = markdown_to_html_node(markdown_content)
     html = node.to_html()
@@ -29,12 +31,14 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     title = extract_title(markdown_content)
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", html)
+    template = template.replace('href="/', f'href="{basepath}')
+    template = template.replace('src="/', f'src="{basepath}')
 
     dest_dir_path = os.path.dirname(dest_path)
     if dest_dir_path != "":
         os.makedirs(dest_dir_path, exist_ok=True)
-    to_file = open(dest_path, "w")
-    to_file.write(template)
+    with open(dest_path, "w") as to_file:
+        to_file.write(template)
 
 
 def extract_title(md: str) -> str:
