@@ -4,6 +4,16 @@ from html_utils import markdown_to_html_node
 
 
 def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+    if os.path.isdir(from_path):
+        for filename in os.listdir(from_path):
+            child_from = os.path.join(from_path, filename)
+            child_dest = os.path.join(dest_path, filename)
+            if os.path.isdir(child_from):
+                generate_page(child_from, template_path, child_dest)
+            elif filename.endswith(".md"):
+                generate_page(child_from, template_path, child_dest[:-3] + ".html")
+        return
+
     print(f" * {from_path} {template_path} -> {dest_path}")
     from_file = open(from_path, "r")
     markdown_content = from_file.read()
