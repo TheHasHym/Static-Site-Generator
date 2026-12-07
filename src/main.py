@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
+import os
+import shutil
 
-from textnode import TextNode, TextType
-from textnode_utils import text_to_textnodes
+from copystatic import copy_files_recursive
 
-
-def main():
-    text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
-    nodes = text_to_textnodes(text)
-    print(f"Original text: {text}")
-    print(f"Nodes: {nodes}")
+dir_path_static = "./static"
+dir_path_public = "./public"
 
 
-if __name__ == "__main__":
-    main()
+def main() -> None:
+    print("Deleting public directory...")
+    if os.path.exists(dir_path_public):
+        shutil.rmtree(dir_path_public)
+
+    print("Copying static files to public directory...")
+    copy_files_recursive(dir_path_static, dir_path_public)
+
+
+main()
