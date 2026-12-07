@@ -29,9 +29,9 @@ class LeafNode(HTMLNode):
 
     def to_html(self):
         if self.value is None:
-            return ValueError
+            raise ValueError("LeafNode must have a value to convert to HTML.")
         if self.tag is None:
-            return str(self.value)
+            return self.value
         return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
 
 
@@ -44,8 +44,7 @@ class ParentNode(HTMLNode):
             raise ValueError("ParentNode must have a tag to convert to HTML.")
         if self.children is None:
             raise ValueError("ParentNode must have children to convert to HTML.")
-        html = f"<{self.tag}{self.props_to_html()}>"
+        children_html = ""
         for child in self.children:
-            html += child.to_html()
-        html += f"</{self.tag}>"
-        return html
+            children_html += child.to_html()
+        return f"<{self.tag}{self.props_to_html()}>{children_html}</{self.tag}>"

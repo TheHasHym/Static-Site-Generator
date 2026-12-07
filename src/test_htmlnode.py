@@ -28,7 +28,8 @@ class TestLeafNode(unittest.TestCase):
 
     def test_leaf_to_html_no_value(self):
         node = LeafNode(tag="p", value=None)
-        self.assertEqual(node.to_html(), ValueError)
+        with self.assertRaises(ValueError):
+            node.to_html()
 
     def test_leaf_to_html_no_tag(self):
         node = LeafNode(tag=None, value="Hello, world!")
